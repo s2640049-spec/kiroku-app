@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ひとめ もち案</title>
+<meta name="claude:search" content="セルフケア記録アプリ「ひとめ」の紹介サイト。粘土のような3Dキャラクター「もち」をつついたり、落ち具合や気持ちを変えて16タイプに変身させたりできる。明るい色面と丸い文字のランディングページ。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2e2723;--bg:#f6c27f;--paper:#fffaf2;--leaf:#3f7a52;--dip:#56679a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.85 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif;overflow-x:clip;transition:background-color .9s ease;font-feature-settings:"palt"}
+canvas#stage{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.g{padding-inline:max(5vw,20px)}
+header{position:absolute;inset:0 0 auto;z-index:3;display:flex;justify-content:space-between;align-items:center;padding-block:18px}
+header b{font-weight:900;font-size:22px}
+nav{display:flex;gap:clamp(14px,2.4vw,32px)}
+a{color:inherit}
+nav a{text-decoration:none;font-weight:700;font-size:15px;padding-block:10px}
+nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.word{position:absolute;z-index:0;inset:0 0 auto;height:100svh;display:grid;place-items:center;overflow:hidden;color:#fffaf2;font-weight:900;font-size:min(33vw,68svh);line-height:1;letter-spacing:-.05em;padding-bottom:16svh;white-space:nowrap;user-select:none}
+main{position:relative;z-index:2}
+section{position:relative}
+.scene{min-height:112svh;display:grid;align-items:center}
+h1,h2{font-weight:900;line-height:1.28;margin:0;text-wrap:balance;word-break:auto-phrase;letter-spacing:.01em}
+h1{font-size:clamp(27px,3.1vw,44px)}
+h2{font-size:clamp(31px,4.3vw,58px)}
+p{margin:0;max-width:34em}
+h2+p{margin-top:22px}p+p{margin-top:12px}
+.hero{min-height:100svh;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:34px}
+.hero>*{max-width:15em}
+.hero p{font-size:16px;margin-bottom:16px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:6px 26px;border-radius:99px;background:var(--ink);color:#fffaf2;font-weight:700;text-decoration:none;border:0;font-family:inherit;font-size:16px;cursor:pointer}
+.btn:hover{background:#4a3f38}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:12px}
+.half{width:min(46%,560px)}.right{margin-left:auto}
+.none{list-style:none;margin:26px 0 0;padding:0;font-weight:900;font-size:clamp(24px,2.7vw,36px);line-height:1.6}
+.none li{display:flex;justify-content:space-between;border-top:2px solid var(--ink)}
+.none li:last-child{border-bottom:2px solid var(--ink)}
+.card{background:var(--paper);border-radius:34px;padding:clamp(20px,2.4vw,34px);width:min(50%,600px);margin-left:auto}
+.card h2{font-size:clamp(26px,2.7vw,36px)}
+label,.lab{display:block;font-weight:700;font-size:15px;margin:18px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:4px 17px;border-radius:99px;border:2px solid #e3d7c6;background:none;font:inherit;font-weight:700;font-size:15px;color:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fffaf2}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:9px;background:linear-gradient(90deg,#f3b46b,#8b9ac6)}
+input[type=range]::-moz-range-track{height:12px;border-radius:9px;background:linear-gradient(90deg,#f3b46b,#8b9ac6)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-10px;border-radius:50%;background:var(--ink);border:4px solid var(--paper);box-shadow:0 2px 6px #2e272355}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--ink);border:4px solid var(--paper)}
+.lv{display:flex;justify-content:space-between;align-items:baseline}.lv output{font-weight:900;font-size:26px;line-height:1}
+.memo{background:#f4eadb;border-radius:18px;padding:12px 18px;margin-top:10px;line-height:1.7;min-height:4.2em}
+.cause{display:flex;gap:14px;align-items:baseline;margin-top:18px;font-weight:700}.cause span{font-size:14px}.cause b{font-size:20px;font-weight:900}
+.todo{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;border:0;border-top:2px solid #eadfce;background:none;font:inherit;font-weight:700;color:inherit;text-align:left;cursor:pointer;padding:4px 2px}
+.todo i{flex:none;width:28px;height:28px;border-radius:50%;border:2.5px solid #cdbfab;display:grid;place-items:center}
+.todo[aria-pressed=true] i{background:var(--leaf);border-color:var(--leaf)}
+.todo i::after{content:"";width:11px;height:6px;border:solid #fffaf2;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.todo[aria-pressed=true] i::after{opacity:1}
+.res{margin-top:14px;padding-top:14px;border-top:2px solid var(--ink);font-weight:700}
+.types{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;min-height:112svh}
+.ax{display:grid;gap:16px;max-width:290px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#ffffff66;border-radius:99px;padding:5px}
+.seg button{min-height:46px;border:0;border-radius:99px;background:none;font:inherit;font-weight:900;font-size:18px;color:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fffaf2}
+.ax .lab{margin:0 0 6px 6px}
+.now{grid-column:3;text-align:right;justify-self:end}
+.now strong{display:block;font-weight:900;font-size:clamp(46px,6.6vw,104px);line-height:1.1;white-space:nowrap}
+.now p{font-weight:700}
+.wide{padding-block:clamp(64px,9vw,130px)}
+.all{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:36px calc(-1*max(5vw,20px)) 0}
+.all button{border:0;border-radius:0;font:inherit;color:inherit;font-weight:900;font-size:clamp(14px,1.5vw,20px);cursor:pointer;padding:clamp(6px,1.4vw,20px) 2px clamp(10px,1.6vw,22px);background:var(--c);box-shadow:0 0 0 1px var(--c);display:grid;justify-items:center;line-height:1.3}
+.all button img{width:min(100%,250px);height:auto;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.all button:hover img{transform:translateY(-8px) scale(1.05)}
+.all .gh{grid-column:1/-1;background:var(--c);padding:22px max(5vw,20px) 0;font-weight:900;font-size:clamp(20px,2vw,28px);display:flex;gap:14px;align-items:baseline}.all .gh small{font-size:15px;font-weight:700}
+.solid{background:var(--b,var(--paper))}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(28px,5vw,80px);align-items:center}
+svg text{font-family:inherit;font-weight:700;font-size:14px}
+#chart{width:100%;height:clamp(300px,36vw,430px);display:block}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,60px);margin-top:44px}
+h3{font-weight:900;font-size:clamp(21px,2vw,27px);line-height:1.4;margin:0 0 10px}
+.price b{display:block;font-weight:900;font-size:clamp(38px,4.4vw,62px);line-height:1.1;margin-bottom:12px}.price b small{font-size:.38em}
+.price ul{margin:0;padding:0;list-style:none}.price li{border-top:2px solid #2e27232e;padding:8px 0}
+.time{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.time li{border-top:6px solid var(--ink);padding:16px 14px 0 0;position:relative;font-size:15px;line-height:1.6}
+.time li::before{content:"";position:absolute;top:-15px;left:0;width:24px;height:24px;border-radius:50%;background:var(--ink)}
+.time .big::before{background:var(--leaf);outline:5px solid #fffaf2}
+.time b{display:block;font-size:21px;font-weight:900}
+.note{font-size:15px;margin-top:28px}
+.end{min-height:92svh;display:grid;align-content:start;text-align:center;justify-items:center;padding-top:clamp(70px,10vw,130px)}
+footer{position:relative;z-index:2;background:var(--ink);color:#f3e9da;font-size:14px;padding-block:30px;display:flex;flex-wrap:wrap;gap:14px 50px;justify-content:space-between}
+footer p{max-width:44em}
+@media(max-aspect-ratio:9/10),(max-width:820px) and (max-aspect-ratio:13/10){
+ body{font-size:16px}
+ nav a:nth-child(n+3){display:none}
+ .word{font-size:33vw;padding-bottom:34svh}
+ .hero{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:14px;padding-bottom:26px}.hero>*{max-width:none}
+ .scene{align-items:end;padding-bottom:9svh;min-height:125svh}
+ .half,.card{width:100%}
+ .demo{padding-top:44svh;min-height:0}
+ .types{grid-template-columns:minmax(0,1fr);align-content:end;gap:16px;padding-bottom:7svh;min-height:125svh}
+ .ax{grid-template-columns:1fr 1fr;max-width:none;gap:12px;order:2}.now{grid-column:1;text-align:center;justify-self:center;order:1}
+ .now p{max-width:none}
+ .two,.three{grid-template-columns:minmax(0,1fr)}
+ .time{grid-template-columns:minmax(0,1fr)}.time li{border-top:0;border-left:6px solid var(--ink);padding:0 0 22px 26px}.time li::before{top:2px;left:-15px}
+}
+@media(max-height:480px) and (min-aspect-ratio:13/10){.word{opacity:.45}.hero p{font-size:14px}}
+#stage{opacity:0;transition:opacity .9s ease}#stage.on{opacity:1}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="word" aria-hidden="true">ひとめ</div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header class="g"><b>ひとめ</b><nav aria-label="ページ内"><a href="#demo">使い方</a><a href="#types">16タイプ</a><a href="#promise">約束</a><a href="#plan">料金と予定</a></nav></header>
+<main>
+<section class="hero g" data-k="hero" data-bg="#f6c27f">
+  <h1>落ち込んだ日のメモを、小さな「できた」に。</h1>
+  <div><p>誰ともつながらずに使う、セルフケアの記録アプリです。いまは試作版をつくっています。</p><a class="btn" href="#demo">1日ぶんを動かす</a></div>
+</section>
+<section class="scene g" data-k="noise" data-bg="#aebbd8">
+  <div class="half" style="max-width:480px"><h2>心を軽くしたくて使ったSNSで、人と比べていた。</h2>
+  <p>匿名で悩みを話せる場所のはずが、いつのまにか反応やいいねを求めていました。人が集まる人と自分を比べて、かえって落ち込む。つくり手自身の経験です。</p></div>
+</section>
+<section class="scene g" data-k="none" data-bg="#a9d0b0">
+  <div class="half right"><h2>だから、つながりをすべてなくした。</h2>
+  <ul class="none"><li>フォロワー<span>なし</span></li><li>いいね<span>なし</span></li><li>タイムライン<span>なし</span></li><li>ランキング<span>なし</span></li></ul>
+  <p style="margin-top:22px">見る人も、比べる相手もいません。嫉妬も自己卑下も、隠さずに書いてよいこととして扱います。</p></div>
+</section>
+<section class="scene demo g" id="demo" data-k="demo" data-bg="type">
+  <div class="card">
+    <h2>書いて、分けて、ひとつ動く。</h2>
+    <div class="lab" id="mlab">何があったか（例から選ぶ）</div>
+    <div class="row" id="memos" role="group" aria-labelledby="mlab"></div>
+    <div class="memo" id="memo">同期のインターン合格の投稿を見て、自分は何もできていないと思った。</div>
+    <div class="lv"><label for="lv">落ち具合</label><output id="lvn" for="lv">7</output></div>
+    <input type="range" id="lv" min="0" max="10" value="7">
+    <div class="lab" id="tlab" style="margin-top:6px">近い気持ち</div>
+    <div class="row" id="tags" role="group" aria-labelledby="tlab"></div>
+    <div class="cause"><span>原因</span><b id="cause">同期の投稿と比べた</b></div>
+    <div class="lab">今日、5〜15分でできること</div>
+    <div id="todos"></div>
+    <div class="res" id="res" aria-live="polite"></div>
+  </div>
+</section>
+<section class="types g" id="types" data-k="types" data-bg="type">
+  <div class="ax" id="ax"></div>
+  <div class="now" aria-live="polite"><p id="tg">ひだまり</p><strong id="tn">職人</strong><p id="tw"></p></div>
+</section>
+<section class="wide solid g" data-k="roster" data-bg="#f6c27f">
+  <h2>「私、灯台守だった」と話せる名前。</h2>
+  <p>その日の記録から、4つの軸で16タイプのどれかが決まります。毎日変わり、どれも悪い状態としては名づけていません。重い日に静かに休んだら「哲学者」、嫉妬を力に動けたら「革命家」です。</p>
+  <div class="all" id="all"></div>
+  <p class="note">タイプはその日の記録の要約です。性格や病気の診断ではありません。</p>
+</section>
+<section class="wide solid g" style="--b:#a9d0b0" data-k="graph" data-bg="#a9d0b0">
+  <div class="two"><div><h2>落ちた日にも、「できた」はある。</h2>
+  <p>横線の上に「できたこと」、下に「落ち具合」。同じ日付で並べ、点線の累計が伸びていきます。</p>
+  <p>「あなたはえらい」と言うかわりに、自分がやったことの数を見せます。はげましの言葉は出しません。</p></div>
+  <div><svg id="chart" role="img" aria-label="14日間の例。できたことは合計21個、落ち具合が5以上の日は6日。"></svg></div></div>
+</section>
+<section class="wide solid g" id="promise" data-k="promise" data-bg="#f2a48c" style="--b:#f2a48c">
+  <h2>記録は、自分だけのもの。</h2>
+  <div class="three">
+    <div><h3>スマホの中に保存</h3><p>記録は運営のサーバーに置きません。書き出しも、すべて消すことも、自分でできるようにします。</p></div>
+    <div><h3>AIに送るのは、同意したときだけ</h3><p>送るのはメモの本文、落ち具合、気持ちのタグ。AIを使わない設定なら、端末の中のルールで提案を出し、外部には何も送りません。</p></div>
+    <div><h3>広告を出さない。記録を売らない</h3><p>落ち込んでいるときに広告は見せません。安全に関わる扱いは、どのプランでも同じにします。</p></div>
+  </div>
+</section>
+<section class="wide solid g" id="plan" data-k="plan" data-bg="#fffaf2">
+  <h2>無料で始められる。</h2>
+  <div class="three price">
+    <div><h3>無料</h3><b>0<small>円</small></b><ul><li>記録</li><li>AIの提案 1日3回まで</li><li>7日のグラフ</li><li>今日のタイプ</li></ul></div>
+    <div><h3>プレミアム</h3><b>480<small>円／月</small></b><ul><li>AIの提案 回数無制限</li><li>30日以上のグラフ</li><li>週ごとのふり返り</li><li>タイプの図鑑と着せかえ</li><li>年払いは4,800円</li></ul></div>
+    <div><h3>大学・企業</h3><b>200<small>円／人・月</small></b><ul><li>学生や社員には無料で配布</li><li>見られるのは利用状況の集計だけ</li><li>個人の記録は見せない</li><li>年額契約</li></ul></div>
+  </div>
+  <p class="note">価格は公開前の予定で、利用テストの結果をもとに見直します。</p>
+  <h2 style="margin-top:clamp(70px,8vw,120px)">2027年7月、一般公開へ。</h2>
+  <ol class="time"><li><b>1月</b>10人が1週間使う利用テスト</li><li><b>2月</b>改善。心理職の専門家に安全設計を確認</li><li><b>3月</b>説明と同意の画面、プライバシーの整備</li><li><b>4月</b>16体の本番イラスト</li><li class="big"><b>5月</b>ベータ版（招待制）</li><li class="big"><b>7月</b>一般公開。iPhoneとAndroid</li><li><b>10月から</b>大学の学生相談室での試験導入</li></ol>
+</section>
+<section class="end g" data-k="end" data-bg="#f6c27f">
+  <h2>一目で今の自分がわかる。<br>ひとつの芽が出る。</h2>
+  <p>ふたつの意味を重ねて「ひとめ」。いまの仮の名前です。</p>
+</section>
+</main>
+<footer class="g"><p>ひとめは病気の診断や治療を目的としない、セルフケアの記録アプリです。画面の記録とグラフは例です。</p><p>話せる場所　よりそいホットライン 0120-279-338（24時間）／こころの健康相談統一ダイヤル 0570-064-556／いのちの電話 0570-783-556</p></footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Mochi, TYPES, GROUPS } from './mochi.js';
+const $ = (i) => document.getElementById(i), reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mq = matchMedia('(max-aspect-ratio:9/10),(max-width:820px) and (max-aspect-ratio:13/10)');
+const BG = { LI: '#f6c27f', LO: '#f2a48c', HI: '#aebbd8', HO: '#bfb3da' };
+
+/* ---------- 画面の中身 ---------- */
+const MEMOS = [
+  { n: '同期の投稿', m: '同期のインターン合格の投稿を見て、自分は何もできていないと思った。', lv: 7, t: ['比較'], c: '同期の投稿と比べた', d: ['SNSアプリを今日だけ閉じる', '水を1杯飲む', '机の上をひとつ片づける'] },
+  { n: '仕事のミス', m: '先輩に資料のミスを指摘されて、自分はだめだと思った。', lv: 5, t: ['自己卑下'], c: '先輩に資料のミスを指摘された', d: ['温かい飲み物をいれる', '今日終えた作業を1つ書く', '5分だけ外の空気を吸う'] },
+  { n: '友達の旅行', m: '友達の旅行の写真を見て、うらやましくなった。', lv: 3, t: ['嫉妬', '比較'], c: '友達の旅行の写真を見た', d: ['SNSアプリを今日だけ閉じる', '行きたい場所を1つメモする', '10分歩く'] },
+];
+const TAGS = ['焦り', '不安', '嫉妬', '比較', '自己卑下', '疲れ'], OUT = ['嫉妬', '比較'];
+const demo = { i: 0, lv: 7, tags: ['比較'], done: [0, 0, 0] };
+let pick = 'HOWA', mode = 'hero';
+const demoCode = () => {
+  const o = demo.tags.filter((t) => OUT.includes(t)).length;
+  return (demo.lv >= 5 ? 'H' : 'L') + (o > demo.tags.length - o ? 'O' : 'I') + (Math.abs(demo.lv - 4) >= 3 ? 'W' : 'S') + (demo.done.some(Boolean) ? 'A' : 'R');
+};
+function drawDemo() {
+  const M = MEMOS[demo.i], n = demo.done.filter(Boolean).length, c = demoCode();
+  $('memos').innerHTML = MEMOS.map((m, i) => `<button class="chip" data-m="${i}" aria-pressed="${i === demo.i}">${m.n}</button>`).join('');
+  $('memo').textContent = M.m; $('lv').value = demo.lv; $('lvn').textContent = demo.lv; $('cause').textContent = M.c;
+  $('tags').innerHTML = TAGS.map((t) => `<button class="chip" data-t="${t}" aria-pressed="${demo.tags.includes(t)}">${t}</button>`).join('');
+  $('todos').innerHTML = M.d.map((t, i) => `<button class="todo" data-d="${i}" aria-pressed="${!!demo.done[i]}"><i></i>${t}</button>`).join('');
+  $('res').textContent = `今日のタイプは${GROUPS[c.slice(0, 2)]}の「${TYPES[c]}」。できたこと ${n}個。昨日の落ち具合を4とした例です。`;
+  sync();
+}
+const AX = [['心の重さ', 'L', '軽', 'H', '重', '落ち具合の最大が5以上なら重'], ['心の向き', 'I', '内', 'O', '外', '嫉妬・比較が多ければ外'], ['心の波', 'S', '静', 'W', '動', '前日との差が3以上なら動'], ['今日の一歩', 'A', '進', 'R', '休', 'できたことが1つあれば進']];
+function drawTypes() {
+  $('ax').innerHTML = AX.map(([n, a, A, b, B, w], i) => `<div><div class="lab">${n}</div><div class="seg" role="group" aria-label="${n}">${[[a, A], [b, B]].map(([k, l]) => `<button data-a="${i}${k}" aria-pressed="${pick[i] === k}">${l}</button>`).join('')}</div></div>`).join('');
+  $('tg').textContent = GROUPS[pick.slice(0, 2)]; $('tn').textContent = TYPES[pick];
+  $('tw').textContent = AX.map((x, i) => (pick[i] === x[1] ? x[2] : x[4])).join('・'); sync();
+}
+$('all').innerHTML = Object.entries(GROUPS).map(([g, n]) => `<div class="gh" style="--c:${BG[g]}">${n}<small>${g[0] === 'L' ? '軽' : '重'}・${g[1] === 'I' ? '内' : '外'}</small></div>` + ['SA', 'SR', 'WA', 'WR'].map((x) => `<button data-p="${g + x}" style="--c:${BG[g]}"><img src="img/${g + x}.webp" width="320" height="320" alt="" loading="lazy">${TYPES[g + x]}</button>`).join('')).join('');
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset; let again;
+  if (d.m) { demo.i = +d.m; const M = MEMOS[demo.i]; demo.lv = M.lv; demo.tags = [...M.t]; demo.done = [0, 0, 0]; drawDemo(); again = `[data-m="${d.m}"]`; }
+  if (d.t) { demo.tags = demo.tags.includes(d.t) ? demo.tags.filter((x) => x !== d.t) : [...demo.tags, d.t]; drawDemo(); again = `[data-t="${d.t}"]`; }
+  if (d.d) { demo.done[d.d] = demo.done[d.d] ? 0 : 1; drawDemo(); again = `[data-d="${d.d}"]`; }
+  if (d.a) { const i = +d.a[0]; pick = pick.slice(0, i) + d.a[1] + pick.slice(i + 1); drawTypes(); again = `[data-a="${d.a}"]`; }
+  if (d.p) { pick = d.p; drawTypes(); $('types').scrollIntoView(); }
+  if (again) document.querySelector(again)?.focus({ preventScroll: true });
+});
+$('lv').addEventListener('input', () => { demo.lv = +$('lv').value; drawDemo(); });
+
+function chart() {
+  const s = $('chart'), W = s.clientWidth, H = s.clientHeight, up = [1, 0, 2, 1, 1, 2, 0, 1, 3, 1, 2, 2, 2, 3], dn = [3, 7, 5, 2, 8, 4, 6, 3, 5, 2, 1, 7, 3, 2], st = W / 14, mid = H * .56, b = Math.min(34, st * .66);
+  let acc = 0, h = '', path = '';
+  up.forEach((u, i) => { const x = st * i + (st - b) / 2, uh = u / 3 * mid * .62, dh = dn[i] / 10 * (H - mid - 30); acc += u;
+    if (u) h += `<rect x="${x}" y="${mid - 4 - uh}" width="${b}" height="${uh}" rx="${b / 2.4}" fill="#3f7a52"/>`;
+    h += `<rect x="${x}" y="${mid + 4}" width="${b}" height="${dh}" rx="${b / 2.4}" fill="#56679a"/>`;
+    path += `${i ? 'L' : 'M'}${x + b / 2} ${mid - 14 - acc / 21 * (mid - 44)}`; });
+  s.innerHTML = `<line x2="${W}" y1="${mid}" y2="${mid}" stroke="#2e2723" stroke-width="2.5"/>${h}<path d="${path}" fill="none" stroke="#2e2723" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/><text x="${W - 4}" y="16" text-anchor="end" fill="#2e2723">累計 21個</text><text y="${H - 4}" fill="#2e2723">下：落ち具合</text><text x="${W - 4}" y="${H - 4}" text-anchor="end" fill="#2e2723">14日間の例</text><text y="16" fill="#2e2723">上：できたこと</text>`;
+}
+const ro = new ResizeObserver(chart); ro.observe($('chart'));
+
+/* ---------- 3D ---------- */
+let mochi, wake = () => {};
+const codeNow = () => ({ hero: 'LISA', noise: 'HOWR', none: 'LISA', demo: demoCode(), types: pick }[mode] || 'LISA');
+function sync() {
+  const c = codeNow(); if (mochi) { if (mochi.code !== c) { mochi.set(c); mochi.vel -= 1.6; } mochi.grow(mode === 'demo' ? demo.done.filter(Boolean).length : 0); }
+  const sec = document.querySelector(`[data-k=${mode}]`), bg = sec.dataset.bg; document.body.style.setProperty('--bg', bg === 'type' ? BG[c.slice(0, 2)] : bg); wake();
+}
+const secs = [...document.querySelectorAll('[data-k]')], keys = secs.map((s) => s.dataset.k);
+drawDemo(); drawTypes();
+
+try {
+  const cv = $('stage'), R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true });
+  R.toneMapping = THREE.NeutralToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  let pr = Math.min(devicePixelRatio, innerWidth < 820 ? 2 : 1.75), avg = 16, cnt = 0;
+  // 動きが重い端末では、描画の細かさを自動で下げる
+  const pace = (ms) => { if (ms > 100) return; avg += (ms - avg) * .05; if (++cnt > 70 && avg > 25 && pr > .9) { pr = Math.max(.9, pr * .8); R.setPixelRatio(pr); cnt = 0; avg = 16; } };
+  const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .1, 60); cam.position.set(0, 0, 14);
+  S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .5;
+  const sun = new THREE.DirectionalLight('#fff3e0', 2.5); sun.position.set(-4, 7, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 9; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
+  Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 24 }); S.add(sun, new THREE.HemisphereLight('#fff', '#ffc792', 1.15));
+  const rig = new THREE.Group(); S.add(rig); mochi = new Mochi('LISA', { detail: 34 }); rig.add(mochi);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), new THREE.ShadowMaterial({ opacity: .2, color: '#3a2216' })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; rig.add(floor);
+  const bl = document.createElement('canvas'); bl.width = bl.height = 128; const bx = bl.getContext('2d'), gr = bx.createRadialGradient(64, 64, 8, 64, 64, 64); gr.addColorStop(0, 'rgba(70,35,20,.55)'); gr.addColorStop(.6, 'rgba(70,35,20,.2)'); gr.addColorStop(1, 'rgba(70,35,20,0)'); bx.fillStyle = gr; bx.fillRect(0, 0, 128, 128);
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 2.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bl), transparent: true, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = .004; rig.add(blob);
+
+  const crew = ['LISR', 'LOWA', 'HISR', 'HOWA'].map((c, n) => { const m = new Mochi(c, { detail: 16, live: false }); m.hop = 0; m.visible = false; m.rotation.y = n < 2 ? .25 : -.25; rig.add(m); return m; }); let blank = false;
+
+  // SNSの「つながり」の粘土細工
+  const clay = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: .5 }), M = (g, m) => { const x = new THREE.Mesh(g, m); x.castShadow = true; return x; };
+  const hs = new THREE.Shape(); hs.moveTo(0, -.42); hs.bezierCurveTo(-.75, .05, -.5, .55, -.2, .48); hs.bezierCurveTo(-.06, .45, 0, .32, 0, .26); hs.bezierCurveTo(0, .32, .06, .45, .2, .48); hs.bezierCurveTo(.5, .55, .75, .05, 0, -.42);
+  const heartG = new THREE.ExtrudeGeometry(hs, { depth: .12, bevelEnabled: true, bevelSize: .09, bevelThickness: .1, bevelSegments: 8, curveSegments: 20 }); heartG.center();
+  const red = clay('#ee6f62'), wh = clay('#fff6ea'), yel = clay('#f3c04f'), blu = clay('#6f86c4'), dk = clay('#4a4f6e');
+  const heart = () => M(heartG, red);
+  const bubble = () => { const g = new THREE.Group(); g.add(M(new RoundedBoxGeometry(1.15, .74, .26, 8, .13), wh)); const t = M(new THREE.ConeGeometry(.14, .3, 20), wh); t.position.set(-.26, -.44, 0); t.rotation.z = Math.PI + .5; g.add(t); [-.28, 0, .28].forEach((x) => { const d = M(new THREE.SphereGeometry(.075, 16, 12), dk); d.position.set(x, 0, .13); g.add(d); }); return g; };
+  const person = () => { const g = new THREE.Group(), h = M(new THREE.SphereGeometry(.23, 28, 20), blu), b = M(new THREE.CapsuleGeometry(.27, .14, 10, 24), blu); h.position.y = .38; b.position.y = -.16; b.rotation.z = Math.PI / 2; b.scale.set(.9, 1, .8); g.add(h, b); return g; };
+  const podium = () => { const g = new THREE.Group(); [[0, .62, yel], [-.36, .42, wh], [.36, .28, red]].forEach(([x, h, m]) => { const b = M(new RoundedBoxGeometry(.35, h, .35, 5, .06), m); b.position.set(x, h / 2 - .3, 0); g.add(b); }); return g; };
+  const badge = (t) => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#ee6f62'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#fff'; x.font = '900 76px "Zen Maru Gothic",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 128, 68); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const g = new THREE.Group(); g.add(M(new RoundedBoxGeometry(.98, .5, .2, 8, .1), red)); const f = new THREE.Mesh(new THREE.PlaneGeometry(.78, .38), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); f.position.z = .102; g.add(f); return g; };
+  const make = [heart, bubble, person, () => badge('1.2万'), heart, podium, bubble, heart, person, () => badge('+99'), heart, bubble, podium, heart, person, heart];
+  const junk = make.map((f, i) => { const g = f(), a = i / make.length * Math.PI * 2 + (i % 3) * .2, r = 1.75 + (i % 3) * .42; g.home = new THREE.Vector3(Math.cos(a) * r * 1.05, 1.02 + Math.sin(a) * r * .86, .3 + ((i * 7) % 5) * .28 - (Math.sin(a) > .2 ? .6 : 0)); g.home.y = Math.max(.12, g.home.y); g.home.x = g.home.x < 0 ? g.home.x * .74 : g.home.x; g.d = ((i * 5) % 16) / 16; rig.add(g); return g; });
+
+  // 画面ごとの置き場所：x,y は画面の割合、h は画面の高さに対する大きさ
+  const D = { hero: [0, -.62, .56, 0], noise: [.5, -.52, .4, -.2], none: [-.47, -.66, .55, .25], demo: [-.46, -.55, .52, .22], types: [.02, -.6, .5, 0], roster: [0, -2.6, .5, 0], graph: [0, -2.6, .5, 0], promise: [0, -2.6, .5, 0], plan: [0, -2.6, .5, 0], end: [0, -.78, .35, 0] };
+  const P = { hero: [0, -.3, .33, 0], noise: [0, .18, .22, 0], none: [0, .16, .3, 0], demo: [0, .32, .27, 0], types: [0, .12, .33, 0], roster: [0, -2.6, .3, 0], graph: [0, -2.6, .3, 0], promise: [0, -2.6, .3, 0], plan: [0, -2.6, .3, 0], end: [0, -.72, .22, 0] };
+  let W, H, cs = [], vis = 1;
+  function size() { W = innerWidth; H = innerHeight; R.setPixelRatio(pr); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); measure(); }
+  function measure() { cs = secs.map((s) => { const r = s.getBoundingClientRect(), t = r.top + scrollY; return [t, t + r.height]; }); }
+  const ro3 = new ResizeObserver(measure); ro3.observe(document.body); addEventListener('resize', size); size();
+  const ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  // いま何番目の場面か（境目の前後だけで動かし、場面の中ではとどまる）
+  function where() { const y = scrollY + H / 2; let f = 0; for (let i = 1; i < cs.length; i++) f += ss(cs[i][0] - H * .36, cs[i][0] + H * .3, y); return f; }
+
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(0, 0); let hot = 0, grab = null;
+  addEventListener('pointermove', (e) => { ptr.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); if (grab) { ray.setFromCamera(ptr, cam); const q = ray.ray.intersectPlane(grab, new THREE.Vector3()); if (q) mochi.drag(q); return; } if (e.pointerType === 'mouse' && !e.target.closest('a,button,input,.card')) { ray.setFromCamera(ptr, cam); hot = ray.intersectObjects([mochi.body, ...crew.filter((x) => x.visible).map((x) => x.body)]).length; document.body.style.cursor = hot ? 'grab' : ''; } }, { passive: true });
+  addEventListener('pointerdown', (e) => { if (e.target.closest('a,button,input,.card,.solid')) return; ray.setFromCamera(new THREE.Vector2(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), cam); const h = ray.intersectObject(mochi.body)[0]; if (h) { mochi.poke(h.point); if (e.pointerType === 'mouse') { grab = new THREE.Plane(new THREE.Vector3(0, 0, 1), -h.point.z); mochi.hold(h.point); document.body.style.cursor = 'grabbing'; e.preventDefault(); } return; }
+    const c = ray.intersectObjects(crew.filter((x) => x.visible).map((x) => x.body))[0]; if (c) crew.find((x) => x.body === c.object).hop = 1; });
+  addEventListener('mousedown', (e) => { if (grab) e.preventDefault(); });
+  const drop1 = () => { if (grab) { grab = null; mochi.release(); document.body.style.cursor = ''; } }; addEventListener('pointerup', drop1); addEventListener('pointercancel', drop1); addEventListener('blur', drop1);
+
+  const cur = [0, -.62, .5, 0]; let f = 0, first = 1, last = performance.now();
+  function frame(now) {
+    pace(now - last); const real = Math.min(.25, (now - last) / 1000), dt = Math.min(.05, real); last = now;
+    const tf = where(); f = first || reduce ? tf : f + (tf - f) * (1 - Math.exp(-real * 9)); first = 0;
+    const i = Math.min(keys.length - 1, Math.floor(f)), j = Math.min(keys.length - 1, i + 1), t = f - i, mob = mq.matches, K = mob ? P : D;
+    for (let n = 0; n < 4; n++) cur[n] = K[keys[i]][n] + (K[keys[j]][n] - K[keys[i]][n]) * t;
+    const m = keys[Math.round(tf)]; if (m !== mode) { mode = m; sync(); }
+    const hh = 14 * Math.tan(13 * Math.PI / 180), ww = hh * W / H, hgt = Math.min(cur[2] * 2 * hh * (mob ? 1 : Math.min(1, W / H / 1.6)), ww * 1.35), s = hgt / 1.95;
+    rig.position.set(cur[0] * ww, cur[1] * hh, 0); rig.scale.setScalar(s); rig.visible = cur[1] > -2.2;
+    rig.rotation.x = .13; mochi.rotation.y = cur[3] + ptr.x * .22 + (reduce ? 0 : Math.sin(now / 2600) * .05);
+    mochi.look.x += (ptr.x - mochi.look.x) * .08; mochi.look.y += (ptr.y - mochi.look.y) * .08;
+    const show = ss(.25, 1, f), drop = Math.max(0, f - 1);
+    for (const g of junk) {
+      const a = ss(g.d * .5, g.d * .5 + .5, show), q = Math.max(0, Math.min(1, (drop - g.d * .3) / .62)), T = now / 1000 + g.d * 9;
+      g.visible = a > .01 && q < 1; if (!g.visible) continue;
+      g.scale.setScalar(a * .82 * (mob ? .72 : 1)); const k = mob ? .8 : 1;
+      g.position.set(g.home.x * k * (1 + q * .5), 1 + (g.home.y - 1) * k + (reduce ? 0 : Math.sin(T * 1.2) * .07) - q * q * 7, g.home.z + q);
+      g.rotation.set(q * 5 * (g.d - .4), Math.sin(T * .7) * .4 + q * 3, Math.sin(T) * .13 + q * 4 * (g.d - .5));
+    }
+    if (rig.visible) mochi.update(reduce && !mochi.dirty && !mochi.dents.length && !mochi.pull.a ? 0.0001 : dt);
+    crew.forEach((c, n) => { c.visible = f > keys.length - 1.7; if (!c.visible) return; c.hop = Math.max(0, c.hop - dt * 1.3); c.position.set((n < 2 ? -1 : 1) * (mob ? [1.62, 1.12][n % 3 ? 1 : 0] : [2.7, 1.72][n % 3 ? 1 : 0]), Math.abs(Math.sin(c.hop * Math.PI * 2)) * .6 * c.hop, n % 3 ? .5 : 0); c.scale.setScalar(mob ? .32 : .5); c.look.copy(mochi.look); c.update(reduce ? .0001 : dt); });
+    if (!rig.visible && blank) return; blank = !rig.visible;      // もちがいない間は描かない
+    R.render(S, cam); cv.className = 'on';
+  }
+  sync(); R.setAnimationLoop(frame);
+} catch (err) { console.error(err); $('stage').remove(); document.querySelector('.word').insertAdjacentHTML('beforeend', '<img src="img/LISA.webp" alt="" style="position:absolute;width:min(60vw,44svh);top:34svh">'); }
+</script>
+</body>
+</html>
